@@ -14,8 +14,7 @@ export function AnimeCard({ anime, size = 'md', rank }: AnimeCardProps) {
   const [imgError, setImgError] = useState(false);
 
   const isLg = size === 'lg';
-  const widthClass = isLg ? 'w-48 sm:w-56 md:w-64' : 'w-36 sm:w-40 md:w-48';
-  const aspectClass = 'aspect-[2/3]';
+  const widthClass = isLg ? 'w-44 sm:w-48 md:w-52' : 'w-36 sm:w-40 md:w-44';
 
   const imageUrl =
     anime.images.webp?.large_image_url ||
@@ -24,127 +23,93 @@ export function AnimeCard({ anime, size = 'md', rank }: AnimeCardProps) {
 
   return (
     <div
-      className={`relative group cursor-pointer shrink-0 rounded-xl overflow-hidden ${widthClass}`}
+      className={`anime-card relative shrink-0 ${widthClass}`}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
       onClick={() => navigate(`/anime/${anime.mal_id}`)}
-      style={{
-        background: 'var(--color-bg-elevated)',
-        boxShadow: isHovered ? 'var(--shadow-xl), var(--shadow-glow)' : 'var(--shadow-md)',
-        transform: isHovered ? 'translateY(-6px)' : 'translateY(0)',
-        transition: 'transform var(--transition-spring), box-shadow var(--transition-spring)',
-      }}
     >
-      {/* Rank Badge (Top Anime layout) */}
+      {/* Rank badge */}
       {rank !== undefined && (
-        <div
-          className="absolute top-2 left-2 z-20 flex items-center justify-center w-8 h-8 rounded-lg font-bold text-sm"
-          style={{
-            background: rank <= 3 
-              ? 'linear-gradient(135deg, var(--color-accent), var(--color-secondary))'
-              : 'var(--color-bg-surface)',
-            color: rank <= 3 ? 'var(--color-bg-primary)' : 'var(--color-text-primary)',
-            boxShadow: 'var(--shadow-sm)',
-            border: rank <= 3 ? 'none' : '1px solid var(--color-border)',
-          }}
-        >
+        <div className={`anime-card-rank ${rank <= 3 ? 'top3' : 'other'}`}>
           #{rank}
         </div>
       )}
 
-      {/* Cover Image Container */}
-      <div className={`relative w-full ${aspectClass} overflow-hidden bg-zinc-900`}>
+      {/* Cover image */}
+      <div className="relative w-full aspect-[2/3] overflow-hidden" style={{ background: 'var(--color-bg-surface)' }}>
         {!imgError && imageUrl ? (
-            <img
-              src={imageUrl}
-              alt={anime.title}
-              className={`w-full h-full object-cover ${
-                isHovered ? 'scale-110' : 'scale-100'
-              }`}
-              style={{
-                transition: 'transform var(--transition-slow)',
-              }}
-              loading="lazy"
-              onError={() => setImgError(true)}
-            />
+          <img
+            src={imageUrl}
+            alt={anime.title}
+            className="w-full h-full object-cover"
+            style={{
+              transform: isHovered ? 'scale(1.08)' : 'scale(1)',
+              transition: 'transform 600ms cubic-bezier(0.16, 1, 0.3, 1)',
+            }}
+            loading="lazy"
+            onError={() => setImgError(true)}
+          />
         ) : (
           <div className="w-full h-full flex items-center justify-center">
-            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="var(--color-text-muted)" strokeWidth="1.5">
-              <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--color-text-muted)" strokeWidth="1.5">
+              <rect x="3" y="3" width="18" height="18" rx="2" />
               <circle cx="8.5" cy="8.5" r="1.5" />
               <polyline points="21 15 16 10 5 21" />
             </svg>
           </div>
         )}
 
-        {/* Status Pill (Top Right) */}
+        {/* Airing badge */}
         {anime.airing && (
-          <div
-            className="absolute top-2 right-2 z-20 px-2 py-1 rounded text-[0.65rem] font-bold tracking-wider uppercase backdrop-blur-md"
-            style={{
-              background: 'rgba(212, 168, 67, 0.9)',
-              color: 'var(--color-bg-primary)',
-            }}
-          >
-            Airing
-          </div>
+          <div className="anime-card-airing-badge">Live</div>
         )}
 
-        {/* Hover Overlay Gradient */}
-        <div
-          className={`absolute inset-0 bg-gradient-to-t from-black/95 via-black/50 to-transparent ${
-            isHovered ? 'opacity-100' : 'opacity-80'
-          }`}
-          style={{ transition: 'opacity var(--transition-base)' }}
-        />
+        {/* Gradient overlay */}
+        <div className={`anime-card-img-overlay ${isHovered ? 'hovered' : ''}`} />
 
-        {/* Content overlaid on image */}
-        <div className="absolute inset-x-0 bottom-0 p-3 flex flex-col justify-end">
-          {/* Metadata Row */}
-          <div 
-            className={`flex items-center gap-2 mb-1.5 ${
-              isHovered ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-2'
-            }`}
-            style={{ transition: 'all var(--transition-spring)' }}
+        {/* Bottom info */}
+        <div className="absolute inset-x-0 bottom-0 p-3 flex flex-col gap-1.5">
+          {/* Score & meta row — only on hover */}
+          <div
+            style={{
+              opacity: isHovered ? 1 : 0,
+              transform: isHovered ? 'translateY(0)' : 'translateY(6px)',
+              transition: 'all 300ms cubic-bezier(0.16, 1, 0.3, 1)',
+            }}
+            className="flex items-center gap-2"
           >
-            {/* Score */}
-            {anime.score ? (
-              <div className="flex items-center gap-1 text-xs font-semibold" style={{ color: 'var(--color-accent)' }}>
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
+            {anime.score && (
+              <div className="flex items-center gap-1" style={{ color: 'var(--color-accent)' }}>
+                <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor">
                   <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
                 </svg>
-                {anime.score.toFixed(2)}
-              </div>
-            ) : null}
-
-            {/* Episodes */}
-            {anime.episodes ? (
-              <div className="text-[0.65rem] font-medium" style={{ color: 'var(--color-text-muted)' }}>
-                {anime.episodes} EPS
-              </div>
-            ) : (
-              <div className="text-[0.65rem] font-medium" style={{ color: 'var(--color-text-muted)' }}>
-                {anime.type}
+                <span className="text-[11px] font-bold">{anime.score.toFixed(1)}</span>
               </div>
             )}
-            
-            {/* Year */}
+            {anime.episodes && (
+              <span className="text-[10px] font-medium" style={{ color: 'var(--color-text-muted)' }}>
+                {anime.episodes} ep
+              </span>
+            )}
             {anime.year && (
-              <div className="text-[0.65rem] font-medium ml-auto" style={{ color: 'var(--color-text-muted)' }}>
+              <span className="text-[10px] font-medium ml-auto" style={{ color: 'var(--color-text-muted)' }}>
                 {anime.year}
-              </div>
+              </span>
             )}
           </div>
 
-          {/* Title */}
+          {/* Title — always visible */}
           <h3
-            className={`font-semibold line-clamp-2 ${
-              isLg ? 'text-sm md:text-base' : 'text-xs md:text-sm'
-            }`}
+            className={`font-semibold leading-tight ${isLg ? 'text-sm' : 'text-xs'}`}
             style={{
               color: isHovered ? 'var(--color-accent-light)' : 'var(--color-text-primary)',
-              textShadow: '0 2px 8px rgba(0,0,0,0.9)',
-              transition: 'color var(--transition-base)',
+              textShadow: '0 1px 8px rgba(0,0,0,1)',
+              transition: 'color 250ms ease',
+              display: '-webkit-box',
+              WebkitLineClamp: 2,
+              WebkitBoxOrient: 'vertical',
+              overflow: 'hidden',
+              fontFamily: 'var(--font-body)',
             }}
           >
             {anime.title_english || anime.title}
@@ -155,13 +120,10 @@ export function AnimeCard({ anime, size = 'md', rank }: AnimeCardProps) {
   );
 }
 
-// Skeleton version of the card
 export function AnimeCardSkeleton({ size = 'md' }: { size?: 'md' | 'lg' }) {
   const isLg = size === 'lg';
-  const widthClass = isLg ? 'w-48 sm:w-56 md:w-64' : 'w-36 sm:w-40 md:w-48';
-  const aspectClass = 'aspect-[2/3]';
-
+  const widthClass = isLg ? 'w-44 sm:w-48 md:w-52' : 'w-36 sm:w-40 md:w-44';
   return (
-    <div className={`shrink-0 rounded-xl overflow-hidden shimmer ${widthClass} ${aspectClass}`} />
+    <div className={`shrink-0 rounded-xl overflow-hidden shimmer ${widthClass} aspect-[2/3]`} />
   );
 }
